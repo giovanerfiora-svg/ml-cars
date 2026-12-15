@@ -13,3 +13,7 @@ Thumbs.db
 .coverage
 .env
 *.tmp
+models/*.json
+models/*.joblib
+data/local/
+previsoes.csv

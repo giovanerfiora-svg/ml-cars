@@ -1,40 +1,45 @@
-import csv
-import os
-from train import treinar_e_salvar_modelo
+import argparse
+from pathlib import Path
 
-def adicionar_novo_dado():
-    diretorio_script = os.path.dirname(os.path.abspath(__file__))
-    raiz_projeto = os.path.dirname(diretorio_script)
-    caminho_csv = os.path.join(raiz_projeto, "data", "cars.csv")
+from mlcars.dados import BASE, carregar_dados, venda
+from mlcars.modelo import MODELO, escrita_atomica, salvar, treinar
 
-    print("========================================")
-    print("   SISTEMA DE GESTÃO E RETREINAMENTO    ")
-    print("========================================")
-    print("1. Adicionar novo dado real ao dataset")
-    print("2. Sair\n")
 
-    opcao = input("Escolha uma opção (1 ou 2): ")
+def registrar(base: Path, destino: Path, ano, km, potencia, preco):
+    if base.resolve() == destino.resolve():
+        raise ValueError("Escolha caminhos diferentes para a base e o modelo.")
+    nova = venda(ano, km, potencia, preco)
+    dados = carregar_dados(base)
+    dados.loc[len(dados)] = nova
+    with escrita_atomica(base) as arquivo:
+        dados.to_csv(arquivo, index=False)
+        modelo = treinar(carregar_dados(arquivo))
+    # Se o cache falhar, a assinatura da base força novo treino na próxima consulta.
+    try:
+        salvar(modelo, destino)
+    except OSError as exc:
+        raise OSError("Venda salva. Falha ao atualizar o modelo, execute train.py.") from exc
 
-    if opcao == "1":
-        try:
-            ano = int(input("Ano: "))
-            km = float(input("Quilometragem: "))
-            potencia = float(input("Potência do motor: "))
-            preco = float(input("Preço real de venda (R$): "))
 
-            with open(caminho_csv, mode='a', newline='', encoding='utf-8') as arquivo:
-                escritor = csv.writer(arquivo)
-                escritor.writerow([ano, km, potencia, preco])
+def main():
+    parser = argparse.ArgumentParser(description="Adiciona uma venda e retreina a regressão.")
+    parser.add_argument("--dados", type=Path, default=BASE)
+    parser.add_argument("--modelo", type=Path, default=MODELO)
+    args = parser.parse_args()
+    print(f"Arquivo que receberá a venda: {args.dados}")
+    try:
+        registrar(
+            args.dados,
+            args.modelo,
+            input("Ano: "),
+            input("Quilometragem: "),
+            input("Cilindrada (L): "),
+            input("Preço de venda (R$): "),
+        )
+    except (ValueError, OSError) as exc:
+        parser.error(str(exc))
+    print("Venda salva e modelo atualizado.")
 
-            print(f"\n[Sucesso] Novo registro adicionado ao arquivo '{caminho_csv}'!\n")
-            print("Iniciando retreinamento do modelo e atualizando o arquivo salvo...")
-            
-            treinar_e_salvar_modelo()
-
-        except ValueError:
-            print("\n[Erro] Dados inválidos digitados. Tente novamente.")
-    else:
-        print("\nSaindo...")
 
 if __name__ == "__main__":
-    adicionar_novo_dado()
+    main()
