@@ -1,15 +1,6 @@
-import pandas as pd
-
-def carregar_dados(caminho_csv):
-    df = pd.read_csv(caminho_csv)
-    return df
+from mlcars.dados import carregar_dados
 
 if __name__ == "__main__":
-    caminho = "data/cars.csv"
-    dados = carregar_dados(caminho)
-
-    print("--- Primeiras linhas do dataset ---")
+    dados = carregar_dados()
     print(dados.head())
-
-    print("\n--- Informações sobre as colunas ---")
-    print(dados.info())
+    dados.info()
