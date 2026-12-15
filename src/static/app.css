@@ -1,0 +1,82 @@
+* { box-sizing: border-box }
+:root {
+  --tinta: #132e40;
+  --verde: #087360;
+  --cinza: #506676;
+  --borda: #c8d5d8;
+  font: 16px/1.5 "Segoe UI", system-ui, sans-serif;
+  color: var(--tinta);
+  background: #f5f8f9;
+}
+body, h1, h2, p { margin: 0 }
+header, main { width: min(1060px, 90%); margin: auto }
+header, .marca, .titulo, .escala, .campo, aside { display: flex; align-items: center }
+header, .titulo, .escala { justify-content: space-between }
+header { padding: 22px 0; border-bottom: 1px solid #dbe4e7 }
+.marca { font-size: 24px; font-weight: 800; letter-spacing: -1px; gap: 10px }
+.marca svg { width: 42px }
+button, input, select { font: inherit; color: inherit }
+button, select, [type=range] { cursor: pointer }
+button { color: var(--verde); font-weight: 600; font-size: 15px; background: none; border: 0; padding: 7px 0 }
+button:hover { text-decoration: underline }
+:focus-visible { outline: 3px solid #216cc8; outline-offset: 4px }
+main { padding: clamp(24px, 5vh, 56px) 0 }
+h1 { font-size: clamp(32px, 4.4vw, 54px); line-height: 1.1; letter-spacing: -.05em }
+.intro { color: var(--cinza); font-size: 18px; margin: 12px 0 30px }
+.simulador {
+  display: grid;
+  grid-template-columns: 43% 57%;
+  background: white;
+  border: 1px solid #d5e2e5;
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: 0 12px 38px #193c4c09;
+}
+#veiculo { padding: 30px clamp(24px, 3.3vw, 44px) 38px }
+h2 { font-size: 22px; letter-spacing: -.035em }
+label { display: block; font-size: 15px; font-weight: 600; margin: 21px 0 7px }
+select, .campo { width: 100%; background: white; border: 1px solid var(--borda); border-radius: 9px; padding: 0 14px; height: 48px }
+.campo span { color: var(--cinza); font-size: 15px }
+.campo:focus-within { outline: 3px solid #216cc8; outline-offset: 2px }
+input { width: 100%; min-width: 0; border: 0; padding: 0; font-size: 18px }
+.campo input:focus { outline: none }
+[type=range] { margin: 15px 0 0; accent-color: var(--verde) }
+.escala { color: var(--cinza); font-size: 13px }
+.motores { display: flex; gap: 8px; margin-top: 13px }
+.motores button { flex: 1; border: 1px solid var(--borda); border-radius: 8px; color: var(--cinza) }
+.motores button[aria-pressed=true] { border-color: var(--verde); background: #e2f6ef; color: #00614c }
+.resultado {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  text-align: center;
+  background: #dff2ef;
+}
+img { display: block; width: min(97%, 500px); height: auto; margin-bottom: 22px }
+.resultado h2 { font-size: 18px; font-weight: 500; letter-spacing: 0 }
+output { display: block; font-weight: 700; font-size: clamp(32px, 4.5vw, 56px); line-height: 1.2; letter-spacing: -.045em; overflow-wrap: anywhere }
+#aviso { font-size: 15px; min-height: 25px; margin: 4px 0; font-weight: 600 }
+#comparar { background: var(--tinta); border-radius: 10px; color: white; padding: 13px 24px }
+#comparar:disabled { opacity: .7; cursor: default }
+#referencia { font-size: 14px; margin-top: 10px }
+aside { margin-top: 24px; gap: 12px; align-items: flex-start; font-size: 15px; color: var(--cinza); max-width: 900px }
+aside svg { flex: 0 0 21px; margin-top: 2px }
+dialog { max-width: min(90%, 500px); border: 0; border-radius: 20px; color: inherit; padding: 32px }
+dialog::backdrop { background: #132e4066 }
+dialog button { float: right }
+dialog p { margin-top: 14px }
+@media (max-width: 760px) {
+  header { padding: 14px 0 }
+  .simulador { grid-template-columns: 1fr }
+  .intro { font-size: 16px; margin-bottom: 18px }
+  #veiculo { padding: 18px 22px 22px }
+  label { margin-top: 12px }
+  .resultado { padding: 23px 12px }
+  img { width: min(75%, 270px); margin-bottom: 10px }
+  .resultado h2 { font-size: 16px }
+  #referencia { font-size: 13px }
+  .marca { font-size: 20px }
+  .marca svg { width: 32px }
+}

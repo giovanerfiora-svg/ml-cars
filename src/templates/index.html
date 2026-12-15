@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ML Cars | Estimador de carros usados</title>
+  <link rel="stylesheet" href="/static/app.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="marca"><svg aria-hidden="true" viewBox="0 0 50 32"><path fill="#087864" d="M0 30 14 2h10L10 30zm16 0L30 2h10L26 30z"/><path fill="#132e40" d="m32 30 9-18 9 18z"/></svg>ML Cars</div>
+    <button id="ajuda" type="button">Como funciona?</button>
+  </header>
+  <main>
+    <h1>Quanto vale seu usado?</h1>
+    <p class="intro">Ajuste os dados do carro para ver como o preço estimado muda.</p>
+    <div class="simulador">
+      <form id="veiculo">
+        <div class="titulo"><h2>Dados do carro</h2><button type="reset">Restaurar</button></div>
+        <label for="ano">Ano do modelo</label>
+        <select id="ano" name="ano">
+          {% for ano in range(limites.ano[1]|int, limites.ano[0]|int - 1, -1) %}
+          <option {% if ano == ([limites.ano[0], [2019, limites.ano[1]]|min]|max) %}selected{% endif %}>{{ ano }}</option>
+          {% endfor %}
+        </select>
+        <label for="km">Quilometragem</label>
+        <div class="campo">
+          <input type="number" name="km" id="km" min="{{ limites.km[0] }}" max="{{ limites.km[1] }}" value="{{ [limites.km[0], [55000, limites.km[1]]|min]|max }}" step="any" required>
+          <span>km</span>
+        </div>
+        <input type="range" aria-label="Ajustar quilometragem" id="controle"
+               min="{{ limites.km[0] }}" max="{{ limites.km[1] }}" step="1000">
+        <div class="escala">
+          {% for valor in limites.km %}<span>{{ "{:,.0f}".format(valor).replace(",", ".") }} km</span>{% endfor %}
+        </div>
+        <label for="potencia">Cilindrada do motor</label>
+        <div class="campo">
+          <input name="potencia" id="potencia" inputmode="decimal" value="{{ ([limites.potencia[0], [1.6, limites.potencia[1]]|min]|max)|string|replace('.', ',') }}" required>
+          <span>litros</span>
+        </div>
+        <div class="motores">
+          {% for motor in [1.0, 1.3, 1.4, 1.6, 2.0] if limites.potencia[0] <= motor <= limites.potencia[1] %}
+          <button type="button" aria-pressed="false">{{ motor|string|replace('.', ',') }}</button>
+          {% endfor %}
+        </div>
+      </form>
+      <section class="resultado" aria-label="Resultado da simulação">
+        <img src="/static/carro.svg" alt="" width="560" height="205">
+        <div role="status">
+          <h2>Preço estimado</h2>
+          <output id="preco" for="ano km potencia">—</output>
+          <p id="aviso"></p>
+        </div>
+        <button type="button" id="comparar" disabled>Fixar preço para comparar</button>
+        <p id="referencia" hidden></p>
+      </section>
+    </div>
+    <aside>
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 11v6M12 7v2"/></svg>
+      <p><strong>Estimativa experimental.</strong> O erro absoluto médio foi de
+      <strong>{{ "R$ {:,.2f}".format(resumo.regressao.mae).replace(",", "_").replace(".", ",").replace("_", ".") }}</strong>
+      na validação com {{ resumo.vendas }} vendas. Marca, versão, região e estado de conservação ficam fora do cálculo.</p>
+    </aside>
+    <noscript>Ative o JavaScript para calcular o preço ou use o terminal.</noscript>
+  </main>
+  <dialog aria-labelledby="metodo">
+    <form method="dialog"><button aria-label="Fechar" autofocus>Fechar</button></form>
+    <h2 id="metodo">Como funciona?</h2>
+    <p>Uma regressão linear estima o preço a partir do ano, da quilometragem e da cilindrada. Os limites de cada campo vêm da amostra. Algumas combinações podem ser inéditas.</p>
+    <p>Para comparar dois carros, fixe a primeira estimativa e altere os dados. A diferença aparece junto ao novo preço.</p>
+    <h3>Como medimos o erro</h3>
+    <p>Dividimos a amostra em {{ resumo.partes }} partes. Para prever os preços de cada parte, treinamos com as demais. Carros com os mesmos dados ficaram sempre juntos.</p>
+    <p>O erro médio descreve o conjunto. Um caso individual pode ter erro maior. Consulte anúncios e vendas recentes antes de negociar.</p>
+  </dialog>
+</body>
+</html>
