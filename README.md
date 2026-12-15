@@ -31,7 +31,7 @@ Abaixo está o diagnóstico visual gerado pelo script `visualization.py`, mostra
 1. **Supervised Learning (Regressão):** Uso do algoritmo `LinearRegression` para prever um valor numérico contínuo ($y = \text{Preço}$) a partir de atributos ($X = \text{Ano, Km, Potência}$).
 2. **Serialização e Persistência de Dados:** Salvar o estado do modelo ajustado no disco com `joblib` para evitar a necessidade de retreinar o algoritmo a cada requisição.
 3. **Qualidade & Testes de Código:** Utilização do `pytest` e `conftest.py` para garantir validação contínua da estrutura de dados e assertividade das estimativas.
-4. **Qualidade de Dados vs. Desempenho:** Aumento substancial da métrica de determinação ($R^2$) de valores negativos para **~0.96** ao expandir a amostra de dados inicial e eliminar ruídos.
+4. **Desempenho experimental** — Nas 29 vendas da amostra, a validação cruzada em cinco partes obteve R² de 0,7703 e erro absoluto médio de R$ 6.025,11. Veja o [relatório](assets/metricas.json).
 5. **Métricas de Avaliação de Regressão:**
    - **MAE (Erro Médio Absoluto):** Medida do erro direto em Reais (R$).
    - **RMSE (Raiz do Erro Quadrático Médio):** Penalização de grandes desvios.
